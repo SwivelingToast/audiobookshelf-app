@@ -159,6 +159,21 @@
       </div>
     </div>
 
+    <!-- Podcast settings -->
+    <p class="uppercase text-xs font-semibold text-fg-muted mb-2 mt-10">{{ $strings.HeaderPodcastSettings }}</p>
+    <div class="py-3 flex items-center">
+      <p class="pr-4 w-36">{{ $strings.LabelDefaultEpisodeSortBy }}</p>
+      <div @click.stop="showPodcastEpisodesOrderByOptions">
+        <ui-text-input :value="podcastEpisodesOrderByOption" readonly append-icon="expand_more" style="max-width: 200px" />
+      </div>
+    </div>
+    <div class="py-3 flex items-center">
+      <p class="pr-4 w-36">{{ $strings.LabelDefaultEpisodeSortDirection }}</p>
+      <div @click.stop="showPodcastEpisodesOrderDescOptions">
+        <ui-text-input :value="podcastEpisodesOrderDescOption" readonly append-icon="expand_more" style="max-width: 200px" />
+      </div>
+    </div>
+
     <!-- Android Auto settings -->
     <template v-if="!isiOS">
       <p class="uppercase text-xs font-semibold text-fg-muted mb-2 mt-10">{{ $strings.HeaderAndroidAutoSettings }}</p>
@@ -338,6 +353,38 @@ export default {
           text: this.$strings.LabelSequenceDescending,
           value: 'DESC'
         }
+      ],
+      podcastEpisodesOrderByItems: [
+        {
+          text: this.$strings.LabelPubDate,
+          value: 'publishedAt'
+        },
+        {
+          text: this.$strings.LabelTitle,
+          value: 'title'
+        },
+        {
+          text: this.$strings.LabelSeason,
+          value: 'season'
+        },
+        {
+          text: this.$strings.LabelEpisode,
+          value: 'episode'
+        },
+        {
+          text: this.$strings.LabelFilename,
+          value: 'audioFile.metadata.filename'
+        }
+      ],
+      podcastEpisodesOrderDescItems: [
+        {
+          text: this.$strings.LabelSequenceAscending,
+          value: false
+        },
+        {
+          text: this.$strings.LabelSequenceDescending,
+          value: true
+        }
       ]
     }
   },
@@ -420,6 +467,20 @@ export default {
       const item = this.androidAutoBrowseSeriesSequenceOrderItems.find((i) => i.value === this.settings.androidAutoBrowseSeriesSequenceOrder)
       return item?.text || 'Error'
     },
+    podcastEpisodesOrderBy() {
+      return this.$store.getters['user/getUserSetting']('podcastEpisodesOrderBy') || 'publishedAt'
+    },
+    podcastEpisodesOrderDesc() {
+      return !!this.$store.getters['user/getUserSetting']('podcastEpisodesOrderDesc')
+    },
+    podcastEpisodesOrderByOption() {
+      const item = this.podcastEpisodesOrderByItems.find((i) => i.value === this.podcastEpisodesOrderBy)
+      return item?.text || 'Error'
+    },
+    podcastEpisodesOrderDescOption() {
+      const item = this.podcastEpisodesOrderDescItems.find((i) => i.value === this.podcastEpisodesOrderDesc)
+      return item?.text || 'Error'
+    },
     moreMenuItems() {
       if (this.moreMenuSetting === 'shakeSensitivity') return this.shakeSensitivityItems
       else if (this.moreMenuSetting === 'hapticFeedback') return this.hapticFeedbackItems
@@ -428,6 +489,8 @@ export default {
       else if (this.moreMenuSetting === 'downloadUsingCellular') return this.downloadUsingCellularItems
       else if (this.moreMenuSetting === 'streamingUsingCellular') return this.streamingUsingCellularItems
       else if (this.moreMenuSetting === 'androidAutoBrowseSeriesSequenceOrder') return this.androidAutoBrowseSeriesSequenceOrderItems
+      else if (this.moreMenuSetting === 'podcastEpisodesOrderBy') return this.podcastEpisodesOrderByItems
+      else if (this.moreMenuSetting === 'podcastEpisodesOrderDesc') return this.podcastEpisodesOrderDescItems
       else if (this.moreMenuSetting === 'jumpForward')
         return this.jumpForwardSecondsOptions.map((value) => ({
           text: this.getJumpLabel(value),
@@ -448,6 +511,8 @@ export default {
       if (this.moreMenuSetting === 'downloadUsingCellular') return this.settings.downloadUsingCellular
       if (this.moreMenuSetting === 'streamingUsingCellular') return this.settings.streamingUsingCellular
       if (this.moreMenuSetting === 'androidAutoBrowseSeriesSequenceOrder') return this.settings.androidAutoBrowseSeriesSequenceOrder
+      if (this.moreMenuSetting === 'podcastEpisodesOrderBy') return this.podcastEpisodesOrderBy
+      if (this.moreMenuSetting === 'podcastEpisodesOrderDesc') return this.podcastEpisodesOrderDesc
       if (this.moreMenuSetting === 'shakeSensitivity') return this.settings.shakeSensitivity
       if (this.moreMenuSetting === 'hapticFeedback') return this.settings.hapticFeedback
       return null
@@ -504,6 +569,14 @@ export default {
       this.moreMenuSetting = 'androidAutoBrowseSeriesSequenceOrder'
       this.showMoreMenuDialog = true
     },
+    showPodcastEpisodesOrderByOptions() {
+      this.moreMenuSetting = 'podcastEpisodesOrderBy'
+      this.showMoreMenuDialog = true
+    },
+    showPodcastEpisodesOrderDescOptions() {
+      this.moreMenuSetting = 'podcastEpisodesOrderDesc'
+      this.showMoreMenuDialog = true
+    },
     clickMenuAction(action) {
       this.showMoreMenuDialog = false
       if (this.moreMenuSetting === 'shakeSensitivity') {
@@ -527,6 +600,10 @@ export default {
       } else if (this.moreMenuSetting === 'androidAutoBrowseSeriesSequenceOrder') {
         this.settings.androidAutoBrowseSeriesSequenceOrder = action
         this.saveSettings()
+      } else if (this.moreMenuSetting === 'podcastEpisodesOrderBy') {
+        this.$store.dispatch('user/updateUserSettings', { podcastEpisodesOrderBy: action })
+      } else if (this.moreMenuSetting === 'podcastEpisodesOrderDesc') {
+        this.$store.dispatch('user/updateUserSettings', { podcastEpisodesOrderDesc: action })
       } else if (this.moreMenuSetting === 'jumpForward') {
         this.settings.jumpForwardTime = action
         this.saveSettings()
